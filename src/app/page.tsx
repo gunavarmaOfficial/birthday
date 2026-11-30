@@ -13,7 +13,6 @@ import {
 import { MusicPlayer } from "@/components/MusicPlayer";
 import { Screen1Welcome } from "@/components/screens/Screen1Welcome";
 import { Screen2Gifts } from "@/components/screens/Screen2Gifts";
-import { Screen3Teddy } from "@/components/screens/Screen3Teddy";
 import { Screen4Puppies } from "@/components/screens/Screen4Puppies";
 import { Screen5Balloons } from "@/components/screens/Screen5Balloons";
 import { Screen6Letter } from "@/components/screens/Screen6Letter";
@@ -24,7 +23,6 @@ import { Screen9Finale } from "@/components/screens/Screen9Finale";
 const SCREEN_LABELS = [
   "Welcome Party",
   "Gift Surprise",
-  "Teddy Bear",
   "Puppy Surprise",
   "Pop Balloons",
   "Birthday Letter",
@@ -36,7 +34,6 @@ const SCREEN_LABELS = [
 const SCREEN_TRANSITIONS: TransitionStyle[] = [
   "zoom",
   "pop",
-  "slide",
   "curtain",
   "zoom",
   "pop",
@@ -48,7 +45,6 @@ const SCREEN_TRANSITIONS: TransitionStyle[] = [
 const SCREEN_BACKDROPS = [
   "radial-gradient(circle at 18% 20%, rgba(255, 214, 232, 0.8) 0%, transparent 50%), radial-gradient(circle at 82% 24%, rgba(214, 238, 255, 0.8) 0%, transparent 50%), radial-gradient(circle at 50% 85%, rgba(255, 230, 153, 0.5) 0%, transparent 55%)",
   "radial-gradient(circle at 22% 22%, rgba(232, 213, 255, 0.8) 0%, transparent 52%), radial-gradient(circle at 80% 75%, rgba(255, 224, 204, 0.72) 0%, transparent 52%)",
-  "radial-gradient(circle at 25% 25%, rgba(255, 214, 232, 0.75) 0%, transparent 50%), radial-gradient(circle at 80% 75%, rgba(255, 230, 153, 0.45) 0%, transparent 55%)",
   "radial-gradient(circle at 20% 25%, rgba(214, 238, 255, 0.8) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(232, 213, 255, 0.7) 0%, transparent 55%)",
   "radial-gradient(circle at 18% 20%, rgba(255, 230, 153, 0.55) 0%, transparent 50%), radial-gradient(circle at 82% 25%, rgba(255, 214, 232, 0.7) 0%, transparent 50%)",
   "radial-gradient(circle at 50% 25%, rgba(255, 224, 204, 0.75) 0%, transparent 55%), radial-gradient(circle at 20% 80%, rgba(255, 214, 232, 0.65) 0%, transparent 50%)",
@@ -61,7 +57,6 @@ export default function BirthdayStoryPage() {
   const [screenIndex, setScreenIndex] = useState(0);
   const [sfxEnabled, setSfxEnabled] = useState(true);
 
-  // Preserved interactive discovery state across back/next navigation
   const [openedGiftIds, setOpenedGiftIds] = useState<string[]>([]);
   const [poppedBalloonIds, setPoppedBalloonIds] = useState<string[]>([]);
   const [letterOpen, setLetterOpen] = useState(false);
@@ -94,7 +89,7 @@ export default function BirthdayStoryPage() {
 
         <BirthdayBanner />
         <FloatingBalloons
-          density={screenIndex === 0 || screenIndex === 8 ? "party" : "normal"}
+          density={screenIndex === 0 || screenIndex === 7 ? "party" : "normal"}
         />
         <ConfettiEffect />
 
@@ -129,18 +124,12 @@ export default function BirthdayStoryPage() {
                 />
               )}
               {screenIndex === 2 && (
-                <Screen3Teddy
+                <Screen4Puppies
                   onContinue={() => goToScreen(3)}
                   sfxEnabled={sfxEnabled}
                 />
               )}
               {screenIndex === 3 && (
-                <Screen4Puppies
-                  onContinue={() => goToScreen(4)}
-                  sfxEnabled={sfxEnabled}
-                />
-              )}
-              {screenIndex === 4 && (
                 <Screen5Balloons
                   poppedIds={poppedBalloonIds}
                   onPopBalloon={(id) =>
@@ -148,36 +137,36 @@ export default function BirthdayStoryPage() {
                       prev.includes(id) ? prev : [...prev, id]
                     )
                   }
+                  onContinue={() => goToScreen(4)}
+                  sfxEnabled={sfxEnabled}
+                />
+              )}
+              {screenIndex === 4 && (
+                <Screen6Letter
+                  isOpen={letterOpen}
+                  onSetOpen={setLetterOpen}
                   onContinue={() => goToScreen(5)}
                   sfxEnabled={sfxEnabled}
                 />
               )}
               {screenIndex === 5 && (
-                <Screen6Letter
-                  isOpen={letterOpen}
-                  onSetOpen={setLetterOpen}
-                  onContinue={() => goToScreen(6)}
-                  sfxEnabled={sfxEnabled}
-                />
-              )}
-              {screenIndex === 6 && (
                 <Screen7CakeCutting
                   isLit={cakeLit}
                   isCut={cakeCut}
                   onLitChange={setCakeLit}
                   onCutComplete={() => setCakeCut(true)}
-                  onContinue={() => goToScreen(7)}
+                  onContinue={() => goToScreen(6)}
                   sfxEnabled={sfxEnabled}
                 />
               )}
-              {screenIndex === 7 && (
-                <Screen8Memories onContinue={() => goToScreen(8)} />
+              {screenIndex === 6 && (
+                <Screen8Memories onContinue={() => goToScreen(7)} />
               )}
-              {screenIndex === 8 && (
+              {screenIndex === 7 && (
                 <Screen9Finale
                   onCelebrateAgain={() => {}}
                   onReplayBirthday={handleReplayAll}
-                  onBackToMemories={() => goToScreen(7)}
+                  onBackToMemories={() => goToScreen(6)}
                   sfxEnabled={sfxEnabled}
                 />
               )}

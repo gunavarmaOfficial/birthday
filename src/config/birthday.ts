@@ -203,7 +203,7 @@ export const birthdayConfig: BirthdayConfig = {
     heading: "Unwrap Your Birthday Gifts!",
     subtitle:
       "Each colorful box holds something special—tap all four to see what's inside.",
-    continueLabel: "Meet Your Teddy Bear",
+    continueLabel: "Meet the Birthday Puppies",
     items: [
       {
         id: "gift-1",

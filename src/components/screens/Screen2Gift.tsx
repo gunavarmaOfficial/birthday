@@ -40,7 +40,8 @@ export function Screen2Gift({ onContinue, sfxEnabled }: Screen2GiftProps) {
           prompt={giftScreen.prompt}
           revealedTitle={giftScreen.revealedTitle}
           revealedMessage={giftScreen.revealedMessage}
-          videoSrc={giftScreen.videoSrc}
+          photo={giftScreen.photo}
+          alt={giftScreen.alt}
           continueLabel={giftScreen.continueLabel}
           onContinue={onContinue}
         />

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Gift, Sparkles, ArrowRight } from "lucide-react";
 
@@ -9,7 +10,8 @@ interface GiftBoxProps {
   prompt: string;
   revealedTitle: string;
   revealedMessage: string;
-  videoSrc: string;
+  photo: string;
+  alt: string;
   continueLabel: string;
   onContinue: () => void;
 }
@@ -20,7 +22,8 @@ export function GiftBox({
   prompt,
   revealedTitle,
   revealedMessage,
-  videoSrc,
+  photo,
+  alt,
   continueLabel,
   onContinue,
 }: GiftBoxProps) {
@@ -90,13 +93,13 @@ export function GiftBox({
             className="w-full overflow-hidden rounded-[2rem] border-4 border-white bg-white/90 p-5 shadow-[0_28px_65px_-20px_rgba(184,146,255,0.45)] backdrop-blur-xl sm:p-8"
           >
             <div className="grid items-center gap-6 md:grid-cols-12">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-2 border-[#FFE4EE] bg-black md:col-span-6">
-                <video
-                  src={videoSrc}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="h-full w-full object-contain"
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-2 border-[#FFE4EE] bg-[#FFF5F8] md:col-span-6">
+                <Image
+                  src={photo}
+                  alt={alt}
+                  fill
+                  sizes="(max-width: 768px) 90vw, 400px"
+                  className="object-cover object-[50%_20%]"
                 />
               </div>
 

@@ -41,7 +41,6 @@ export interface BirthdayConfig {
     headingPrefix: string;
     subtitle: string;
     ctaLabel: string;
-    videoSrc: string;
   };
   giftScreen: {
     badge: string;
@@ -49,7 +48,8 @@ export interface BirthdayConfig {
     prompt: string;
     revealedTitle: string;
     revealedMessage: string;
-    videoSrc: string;
+    photo: string;
+    alt: string;
     continueLabel: string;
   };
   scrapbook: {
@@ -171,7 +171,6 @@ export const birthdayConfig: BirthdayConfig = {
     headingPrefix: "HAPPY BIRTHDAY,",
     subtitle: "Today is your special day. Let's make some beautiful memories!",
     ctaLabel: "LET'S CELEBRATE!",
-    videoSrc: `/video/${encodeURIComponent("Gp muthu funny birthday wish for friend 😂 #shorts #gp.mp4")}`,
   },
 
   giftScreen: {
@@ -181,7 +180,8 @@ export const birthdayConfig: BirthdayConfig = {
     revealedTitle: "A Celebration Full of Love!",
     revealedMessage:
       "Wishing you a year overflowing with laughter, unforgettable adventures, and every single dream coming true, Devaithalana!",
-    videoSrc: encodeURI("/video/happy birthday ha ha 😂😂.mp4"),
+    photo: `/images/${IMAGE_FILES[0]}`,
+    alt: "Special birthday photo of Devaithalana",
     continueLabel: "Continue the Surprise",
   },
 

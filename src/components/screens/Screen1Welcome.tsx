@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Sparkles, PartyPopper } from "lucide-react";
 import { birthdayConfig } from "@/config/birthday";
+import { BirthdayCake } from "@/components/BirthdayCake";
 import { burstConfetti } from "@/lib/confetti";
 import { playGiftOpenSfx } from "@/lib/sound";
 
@@ -14,24 +14,6 @@ interface Screen1WelcomeProps {
 
 export function Screen1Welcome({ onCelebrate, sfxEnabled }: Screen1WelcomeProps) {
   const { welcome, personName } = birthdayConfig;
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const attemptPlay = async () => {
-      try {
-        await video.play();
-      } catch {
-        // Fallback to muted autoplay if browser blocks unmuted playback on initial load
-        video.muted = true;
-        video.play().catch(() => {});
-      }
-    };
-
-    attemptPlay();
-  }, []);
 
   const handleClick = () => {
     burstConfetti();
@@ -74,21 +56,16 @@ export function Screen1Welcome({ onCelebrate, sfxEnabled }: Screen1WelcomeProps)
         {welcome.subtitle}
       </motion.p>
 
-      {/* Centerpiece Birthday Video */}
+      {/* Centerpiece Cake Illustration */}
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.7, delay: 0.2 }}
-        className="my-5 w-full max-w-xs overflow-hidden rounded-3xl border-4 border-white bg-black shadow-[0_22px_50px_-14px_rgba(184,146,255,0.5)] sm:my-7 sm:max-w-sm"
+        className="my-4 sm:my-6"
       >
-        <video
-          ref={videoRef}
-          src={welcome.videoSrc}
-          autoPlay
-          playsInline
-          controls
-          loop
-          className="aspect-[9/12] w-full object-contain"
+        <BirthdayCake
+          compact
+          litCandles={[true, true, true, true, true]}
         />
       </motion.div>
 

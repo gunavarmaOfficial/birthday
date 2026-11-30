@@ -1,26 +1,148 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans-body), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-display), var(--font-sans-body), sans-serif;
+  --font-handwritten: var(--font-handwritten), cursive;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #fffdf7;
+    color: #2d232e;
+    overflow-x: hidden;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* 3D Flip Card Utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Candle Flame & Smoke */
+@keyframes flame-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-2deg);
+    opacity: 0.96;
+  }
+  25% {
+    transform: scale(1.06, 0.94) rotate(2.5deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.95, 1.07) rotate(-1.5deg);
+    opacity: 0.92;
+  }
+  75% {
+    transform: scale(1.04, 0.97) rotate(2deg);
+    opacity: 1;
+  }
+}
+
+.animate-flame {
+  animation: flame-flicker 1.4s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+@keyframes smoke-rise {
+  0% {
+    transform: translateY(0) scale(0.7);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(-30px) scale(1.6);
+    opacity: 0;
+  }
+}
+
+.animate-smoke {
+  animation: smoke-rise 1.4s ease-out forwards;
+}
+
+/* Floating Balloons & Party Decorations */
+@keyframes balloon-rise {
+  0% {
+    transform: translateY(110vh) translateX(0) rotate(-3deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(45vh) translateX(16px) rotate(3deg);
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-25vh) translateX(-12px) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+.animate-balloon {
+  animation: balloon-rise linear infinite;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(108vh) rotate(520deg);
+    opacity: 0;
+  }
+}
+
+.animate-confetti-fall {
+  animation: confetti-fall linear infinite;
+}
+
+@keyframes gentle-sway {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--base-rot, 0deg));
+  }
+  50% {
+    transform: translateY(-6px) rotate(calc(var(--base-rot, 0deg) + 1.5deg));
+  }
+}
+
+.animate-sway {
+  animation: gentle-sway 4.5s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 16s linear infinite;
 }

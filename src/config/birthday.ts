@@ -345,8 +345,8 @@ export const birthdayConfig: BirthdayConfig = {
   },
 
   music: {
-    title: "Party Chime",
-    subtitle: "Birthday melody",
+    title: "Birthday Song",
+    subtitle: "Background music",
     audioSrc: "/audio/birthday.mp3",
   },
 };

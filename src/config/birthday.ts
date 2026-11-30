@@ -4,52 +4,98 @@ export interface PhotoMemory {
   alt: string;
   caption: string;
   date: string;
-  location?: string;
   rotation: number;
   frameColor: string;
-  sticker: "heart" | "star" | "sparkle" | "balloon";
+  sticker: "heart" | "star" | "sparkle" | "teddy" | "puppy" | "flower";
 }
 
-export interface GreetingCardItem {
-  id: string;
-  title: string;
-  from: string;
-  previewHint: string;
-  message: string;
-  accentColor: string;
-  bgGradient: string;
-  sticker: string;
-}
-
-export interface SurpriseBoxItem {
+export interface GiftSurpriseItem {
   id: string;
   title: string;
   subtitle: string;
   boxColor: string;
   ribbonColor: string;
-  photo: string;
-  alt: string;
-  memoryTitle: string;
-  memoryMessage: string;
-  date: string;
+  size: "sm" | "md" | "lg";
+  kind: "photo" | "message" | "collection" | "special";
+  revealTitle: string;
+  revealText: string;
+  photo?: string;
+  collectionPhotos?: string[];
+}
+
+export interface BalloonSurpriseItem {
+  id: string;
+  color: string;
+  highlight: string;
+  label: string;
+  kind: "photo" | "message" | "memory" | "heartfelt";
+  title: string;
+  text: string;
+  photo?: string;
 }
 
 export interface BirthdayConfig {
   personName: string;
+  senderName: string;
   welcome: {
     badge: string;
     headingPrefix: string;
     subtitle: string;
     ctaLabel: string;
+    featuredPhoto: string;
   };
-  giftScreen: {
+  gifts: {
     badge: string;
     heading: string;
-    prompt: string;
-    revealedTitle: string;
-    revealedMessage: string;
-    photo: string;
-    alt: string;
+    subtitle: string;
+    items: GiftSurpriseItem[];
+    continueLabel: string;
+  };
+  teddy: {
+    badge: string;
+    heading: string;
+    hugMessage: string;
+    giftRevealTitle: string;
+    giftRevealMessage: string;
+    heartRevealTitle: string;
+    heartPhoto: string;
+    continueLabel: string;
+  };
+  puppies: {
+    badge: string;
+    heading: string;
+    subtitle: string;
+    puppy1Title: string;
+    puppy1Message: string;
+    puppy2Title: string;
+    puppy2Photo: string;
+    puppy2Caption: string;
+    puppy3Title: string;
+    puppy3Secret: string;
+    continueLabel: string;
+  };
+  balloons: {
+    badge: string;
+    heading: string;
+    subtitle: string;
+    items: BalloonSurpriseItem[];
+    continueLabel: string;
+  };
+  letter: {
+    badge: string;
+    heading: string;
+    openButtonLabel: string;
+    closeButtonLabel: string;
+    lines: string[];
+    continueLabel: string;
+  };
+  cake: {
+    badge: string;
+    heading: string;
+    lightButtonLabel: string;
+    cutPrompt: string;
+    dragHint: string;
+    doneMessage: string;
     continueLabel: string;
   };
   scrapbook: {
@@ -59,37 +105,12 @@ export interface BirthdayConfig {
     photos: PhotoMemory[];
     continueLabel: string;
   };
-  messagesScreen: {
-    badge: string;
-    heading: string;
-    subtitle: string;
-    cards: GreetingCardItem[];
-    continueLabel: string;
-  };
-  cakeScreen: {
-    badge: string;
-    heading: string;
-    wishPrompt: string;
-    wishGrantedTitle: string;
-    wishGrantedSubtitle: string;
-    candleCount: number;
-    blowButtonLabel: string;
-    relightButtonLabel: string;
-    continueLabel: string;
-  };
-  surpriseBoxesScreen: {
-    badge: string;
-    heading: string;
-    subtitle: string;
-    boxes: SurpriseBoxItem[];
-    continueLabel: string;
-  };
   finale: {
     badge: string;
-    heading: string;
+    headingPrefix: string;
     subtitle: string;
-    closingMessage: string;
     celebrateAgainLabel: string;
+    replayBirthdayLabel: string;
     backToMemoriesLabel: string;
   };
   music: {
@@ -99,7 +120,7 @@ export interface BirthdayConfig {
   };
 }
 
-const IMAGE_FILES = [
+const PHOTO_FILES = [
   "WhatsApp Image 2026-11-30 at 14.17.24.jpeg",
   "WhatsApp Image 2026-11-30 at 14.17.45.jpeg",
   "WhatsApp Image 2026-11-30 at 14.18.12.jpeg",
@@ -121,7 +142,7 @@ const IMAGE_FILES = [
   "WhatsApp Image 2026-11-30 at 14.26.09.jpeg",
   "WhatsApp Image 2026-11-30 at 14.26.42.jpeg",
   "WhatsApp Image 2026-11-30 at 14.27.00.jpeg",
-];
+].map((name) => `/images/birthday-photos/${encodeURIComponent(name)}`);
 
 const FRAME_COLORS = [
   "#FFE4EE",
@@ -129,14 +150,16 @@ const FRAME_COLORS = [
   "#DCF0FF",
   "#FFE8D6",
   "#FFF2CC",
-  "#E4F7E7",
+  "#FFFDF7",
 ];
 
-const STICKERS: Array<"heart" | "star" | "sparkle" | "balloon"> = [
+const STICKERS: PhotoMemory["sticker"][] = [
+  "teddy",
+  "puppy",
   "heart",
   "star",
+  "flower",
   "sparkle",
-  "balloon",
 ];
 
 const CAPTIONS = [
@@ -165,188 +188,268 @@ const CAPTIONS = [
 
 export const birthdayConfig: BirthdayConfig = {
   personName: "Devaithalana",
+  senderName: "With endless love",
 
   welcome: {
-    badge: "Virtual Birthday Party",
+    badge: "Birthday Celebration",
     headingPrefix: "HAPPY BIRTHDAY,",
-    subtitle: "Today is your special day. Let's make some beautiful memories!",
-    ctaLabel: "LET'S CELEBRATE!",
+    subtitle: "Today is your day! Are you ready for some surprises?",
+    ctaLabel: "LET'S START THE PARTY!",
+    featuredPhoto: PHOTO_FILES[0],
   },
 
-  giftScreen: {
-    badge: "Surprise #1",
-    heading: "A Special Gift Just For Devaithalana",
-    prompt: "Tap the gift box to untie the ribbon!",
-    revealedTitle: "A Celebration Full of Love!",
-    revealedMessage:
-      "Wishing you a year overflowing with laughter, unforgettable adventures, and every single dream coming true, Devaithalana!",
-    photo: `/images/${IMAGE_FILES[0]}`,
-    alt: "Special birthday photo of Devaithalana",
-    continueLabel: "Continue the Surprise",
+  gifts: {
+    badge: "Surprise #1 · Gift Boxes",
+    heading: "Unwrap Your Birthday Gifts!",
+    subtitle:
+      "Each colorful box holds something special—tap all four to see what's inside.",
+    continueLabel: "Meet Your Teddy Bear",
+    items: [
+      {
+        id: "gift-1",
+        title: "Pink Ribbon Box",
+        subtitle: "A Special Photo",
+        boxColor: "#FF8FAB",
+        ribbonColor: "#FFE066",
+        size: "lg",
+        kind: "photo",
+        revealTitle: "A Favorite Frame",
+        revealText: "One of your brightest, happiest smiles—captured forever!",
+        photo: PHOTO_FILES[1],
+      },
+      {
+        id: "gift-2",
+        title: "Lavender Box",
+        subtitle: "Personal Message",
+        boxColor: "#B892FF",
+        ribbonColor: "#FFD6E8",
+        size: "md",
+        kind: "message",
+        revealTitle: "Just For You",
+        revealText:
+          "Devaithalana, thank you for bringing so much warmth, kindness, and laughter into every single day. You are truly one of a kind!",
+      },
+      {
+        id: "gift-3",
+        title: "Sky Blue Box",
+        subtitle: "Memory Trio",
+        boxColor: "#7EC8E3",
+        ribbonColor: "#FFF3B0",
+        size: "md",
+        kind: "collection",
+        revealTitle: "Mini Memory Collection",
+        revealText: "Three golden snapshots from our favorite chapters!",
+        collectionPhotos: [PHOTO_FILES[2], PHOTO_FILES[3], PHOTO_FILES[4]],
+      },
+      {
+        id: "gift-4",
+        title: "Peach Gold Box",
+        subtitle: "Special Surprise",
+        boxColor: "#FFA07A",
+        ribbonColor: "#FFFFFF",
+        size: "sm",
+        kind: "special",
+        revealTitle: "Golden Birthday Voucher",
+        revealText:
+          "Redeemable anytime for your favorite treat, a cozy coffee date, and an entire day planned around whatever makes you happiest!",
+        photo: PHOTO_FILES[5],
+      },
+    ],
+  },
+
+  teddy: {
+    badge: "Surprise #2 · Teddy Bear",
+    heading: "A Teddy Bear Birthday Surprise!",
+    hugMessage: "Sending you the biggest teddy bear hug!",
+    giftRevealTitle: "Teddy's Little Gift",
+    giftRevealMessage:
+      "Teddy brought you a pocketful of sunshine, warm hugs, and wishes for the sweetest year ahead, Devaithalana!",
+    heartRevealTitle: "Inside Teddy's Heart",
+    heartPhoto: PHOTO_FILES[6],
+    continueLabel: "Meet the Birthday Puppies",
+  },
+
+  puppies: {
+    badge: "Surprise #3 · Puppy Party",
+    heading: "Cute Puppy Birthday Surprise!",
+    subtitle:
+      "Tap each adorable puppy to see them jump and reveal their birthday surprise!",
+    puppy1Title: "Sunny Pup's Birthday Wish",
+    puppy1Message:
+      "Woof! Happy Birthday, Devaithalana! May your day be as playful, joyful, and full of tail-wags as a sunny morning!",
+    puppy2Title: "Biscuit's Favorite Photo",
+    puppy2Photo: PHOTO_FILES[7],
+    puppy2Caption: "Biscuit picked this photo just for you!",
+    puppy3Title: "Coco's Secret Surprise",
+    puppy3Secret:
+      "Secret unlocked: You are officially the most loved birthday girl in the room today—extra treats and cake are mandatory!",
+    continueLabel: "Play Pop the Balloons",
+  },
+
+  balloons: {
+    badge: "Surprise #4 · Balloon Pop Game",
+    heading: "Pop the Balloons!",
+    subtitle:
+      "Pop all 10 floating balloons to discover hidden photos, memories, and birthday wishes.",
+    continueLabel: "Open Your Birthday Letter",
+    items: [
+      {
+        id: "b-1",
+        color: "#FF8FAB",
+        highlight: "#FFC2D1",
+        label: "1",
+        kind: "photo",
+        title: "Golden Glow",
+        text: "A radiant moment we love looking back on.",
+        photo: PHOTO_FILES[8],
+      },
+      {
+        id: "b-2",
+        color: "#B892FF",
+        highlight: "#E2D4FF",
+        label: "2",
+        kind: "message",
+        title: "Sweet Birthday Wish",
+        text: "May every morning this year greet you with peace, laughter, and something to look forward to.",
+      },
+      {
+        id: "b-3",
+        color: "#FFE066",
+        highlight: "#FFF3B0",
+        label: "3",
+        kind: "memory",
+        title: "Unforgettable Laughs",
+        text: "Remembering all those moments we laughed until our cheeks hurt!",
+        photo: PHOTO_FILES[9],
+      },
+      {
+        id: "b-4",
+        color: "#7EC8E3",
+        highlight: "#C6EAFA",
+        label: "4",
+        kind: "photo",
+        title: "Pure Happiness",
+        text: "Keep this exact smile all year long, Devaithalana!",
+        photo: PHOTO_FILES[10],
+      },
+      {
+        id: "b-5",
+        color: "#FFA07A",
+        highlight: "#FFD4C2",
+        label: "5",
+        kind: "heartfelt",
+        title: "Heartfelt Note",
+        text: "You make the world gentler and brighter simply by being in it.",
+      },
+      {
+        id: "b-6",
+        color: "#FF6B6B",
+        highlight: "#FFB3B3",
+        label: "6",
+        kind: "photo",
+        title: "Sweetest Snapshot",
+        text: "Another favorite memory tucked inside this red balloon!",
+        photo: PHOTO_FILES[11],
+      },
+      {
+        id: "b-7",
+        color: "#FFFFFF",
+        highlight: "#FFE4EE",
+        label: "7",
+        kind: "message",
+        title: "Dream Big",
+        text: "Here's to chasing every bold dream and celebrating every small win along the way.",
+      },
+      {
+        id: "b-8",
+        color: "#FF8FAB",
+        highlight: "#FFC2D1",
+        label: "8",
+        kind: "photo",
+        title: "Always Shining",
+        text: "Captured in your element—graceful, warm, and joyful.",
+        photo: PHOTO_FILES[12],
+      },
+      {
+        id: "b-9",
+        color: "#B892FF",
+        highlight: "#E2D4FF",
+        label: "9",
+        kind: "memory",
+        title: "Favorite Chapter",
+        text: "No matter where the year takes you, these memories stay close.",
+        photo: PHOTO_FILES[13],
+      },
+      {
+        id: "b-10",
+        color: "#FFE066",
+        highlight: "#FFF3B0",
+        label: "10",
+        kind: "heartfelt",
+        title: "Final Balloon Bonus!",
+        text: "10 out of 10! You are cherished beyond words, Devaithalana!",
+        photo: PHOTO_FILES[14],
+      },
+    ],
+  },
+
+  letter: {
+    badge: "Surprise #5 · Birthday Letter",
+    heading: "A Special Letter For You",
+    openButtonLabel: "OPEN YOUR LETTER",
+    closeButtonLabel: "Fold & Return to Envelope",
+    continueLabel: "It's Cake Cutting Time!",
+    lines: [
+      "Dear Devaithalana,",
+      "Today is all about you!",
+      "I hope your birthday is filled with endless happiness, laughter, beautiful memories, and everything your heart wishes for.",
+      "You deserve all the wonderful things in this world.",
+      "Keep smiling, keep shining, and never stop being the amazing person you are.",
+      "With lots of love,\nWith endless love",
+    ],
+  },
+
+  cake: {
+    badge: "Surprise #6 · Cake Cutting",
+    heading: "It's Cake Cutting Time!",
+    lightButtonLabel: "Light the Candles",
+    cutPrompt: "Let's Cut the Cake!",
+    dragHint: "Click or drag the cake knife across the cake to slice it!",
+    doneMessage: "Make a wish! Happy Birthday!",
+    continueLabel: "View Photo Scrapbook",
   },
 
   scrapbook: {
-    badge: "Birthday Scrapbook · 21 Moments",
-    heading: "Beautiful Photo Memories",
+    badge: "Surprise #7 · Photo Memories",
+    heading: "Birthday Photo Scrapbook",
     subtitle:
-      "Click any polaroid to zoom in and flip through all 21 favorite moments.",
-    continueLabel: "Open Birthday Messages",
-    photos: IMAGE_FILES.map((file, idx) => ({
+      "Click any hanging Polaroid to open the fullscreen lightbox and browse all 21 memories.",
+    continueLabel: "Go to Grand Finale",
+    photos: PHOTO_FILES.map((src, idx) => ({
       id: `mem-${idx + 1}`,
-      src: `/images/${file}`,
-      alt: `Devaithalana memory ${idx + 1}`,
-      caption: CAPTIONS[idx] ?? `Beautiful memory #${idx + 1}`,
-      date: `Memory #${String(idx + 1).padStart(2, "0")}`,
-      location: "Devaithalana",
-      rotation: idx % 2 === 0 ? -2.5 : 2.5,
+      src,
+      alt: `Devaithalana birthday memory ${idx + 1}`,
+      caption: CAPTIONS[idx] ?? `Memory #${idx + 1}`,
+      date: `Memory ${String(idx + 1).padStart(2, "0")}`,
+      rotation: idx % 2 === 0 ? -3 : 3,
       frameColor: FRAME_COLORS[idx % FRAME_COLORS.length],
       sticker: STICKERS[idx % STICKERS.length],
     })),
   },
 
-  messagesScreen: {
-    badge: "Greeting Cards",
-    heading: "Beautiful Birthday Messages",
-    subtitle: "Tap each colorful card to flip it open and read what's inside!",
-    continueLabel: "Time for Birthday Cake!",
-    cards: [
-      {
-        id: "msg-1",
-        title: "To Your Joy",
-        from: "Card #1 · Pastel Pink",
-        previewHint: "Tap to open envelope",
-        message:
-          "Devaithalana, your smile has a way of turning ordinary days into my favorite memories. Never stop shining so brightly!",
-        accentColor: "#FF6B9D",
-        bgGradient: "from-[#FFE0EC] via-[#FFF0F6] to-[#FFD1E3]",
-        sticker: "💖",
-      },
-      {
-        id: "msg-2",
-        title: "To New Adventures",
-        from: "Card #2 · Lavender Dream",
-        previewHint: "Tap to flip open",
-        message:
-          "Here is to exciting journeys, golden moments, and discovering places that bring you endless happiness this year.",
-        accentColor: "#8B5CF6",
-        bgGradient: "from-[#EDE4FF] via-[#F7F2FF] to-[#DFD0FF]",
-        sticker: "✨",
-      },
-      {
-        id: "msg-3",
-        title: "To Your Kindness",
-        from: "Card #3 · Baby Blue",
-        previewHint: "Tap to read note",
-        message:
-          "Thank you for your warmth, your laughter, and for making everyone around you feel truly special and loved.",
-        accentColor: "#3B9AE1",
-        bgGradient: "from-[#DCF0FF] via-[#F0F8FF] to-[#C8E7FF]",
-        sticker: "🎈",
-      },
-      {
-        id: "msg-4",
-        title: "To Every Dream",
-        from: "Card #4 · Peach & Gold",
-        previewHint: "Tap to unwrap wish",
-        message:
-          "May this new trip around the sun bring bold victories, peaceful mornings, and every single thing you've been wishing for!",
-        accentColor: "#F59E0B",
-        bgGradient: "from-[#FFE8D6] via-[#FFF6EB] to-[#FFE2B8]",
-        sticker: "🌟",
-      },
-    ],
-  },
-
-  cakeScreen: {
-    badge: "Birthday Cake Celebration",
-    heading: "Make a Birthday Wish!",
-    wishPrompt:
-      "Close your eyes, Devaithalana—think of something wonderful and blow out the candles.",
-    wishGrantedTitle: "May all your wishes come true!",
-    wishGrantedSubtitle:
-      "Your wish is officially floating up with the confetti and stars ✨",
-    candleCount: 5,
-    blowButtonLabel: "Blow Out Candles",
-    relightButtonLabel: "Light Candles Again",
-    continueLabel: "Open Mystery Boxes",
-  },
-
-  surpriseBoxesScreen: {
-    badge: "Memory Surprise Boxes",
-    heading: "Pick a Surprise Box!",
-    subtitle:
-      "Each colorful box holds a hidden memory—tap one to see what pops out!",
-    continueLabel: "Go to Grand Finale",
-    boxes: [
-      {
-        id: "box-1",
-        title: "Golden Smile",
-        subtitle: "Pink Ribbon Box",
-        boxColor: "#FF8FAB",
-        ribbonColor: "#FFE066",
-        photo: `/images/${IMAGE_FILES[4]}`,
-        alt: "Devaithalana memory surprise 1",
-        memoryTitle: "Always Radiant",
-        memoryMessage:
-          "A moment that captures your brightest energy and effortless charm.",
-        date: "Surprise #1",
-      },
-      {
-        id: "box-2",
-        title: "Sweetest Glow",
-        subtitle: "Lavender Box",
-        boxColor: "#B892FF",
-        ribbonColor: "#FFCCD5",
-        photo: `/images/${IMAGE_FILES[8]}`,
-        alt: "Devaithalana memory surprise 2",
-        memoryTitle: "Pure Joy",
-        memoryMessage:
-          "Wishing you a thousand more reasons to smile just like this!",
-        date: "Surprise #2",
-      },
-      {
-        id: "box-3",
-        title: "Starlight Moment",
-        subtitle: "Sky Blue Box",
-        boxColor: "#7EC8E3",
-        ribbonColor: "#FFD166",
-        photo: `/images/${IMAGE_FILES[13]}`,
-        alt: "Devaithalana memory surprise 3",
-        memoryTitle: "Unforgettable",
-        memoryMessage:
-          "Every memory with you is one worth framing forever.",
-        date: "Surprise #3",
-      },
-      {
-        id: "box-4",
-        title: "Birthday Toast",
-        subtitle: "Peach Gold Box",
-        boxColor: "#FFA07A",
-        ribbonColor: "#FFF3B0",
-        photo: `/images/${IMAGE_FILES[20]}`,
-        alt: "Devaithalana memory surprise 4",
-        memoryTitle: "Cheers to Devaithalana!",
-        memoryMessage:
-          "Raising a toast to your kindness, your dreams, and the brightest year ahead!",
-        date: "Surprise #4",
-      },
-    ],
-  },
-
   finale: {
-    badge: "Grand Finale",
-    heading: "ONCE AGAIN, HAPPY BIRTHDAY!",
+    badge: "Grand Birthday Finale",
+    headingPrefix: "HAPPY BIRTHDAY,",
     subtitle:
-      "You deserve all the happiness, love, and beautiful moments in the world.",
-    closingMessage:
-      "Happy Birthday, Devaithalana! Thank you for making every single day brighter just by being you. Let's make this next year your best chapter yet!",
+      "May your life always be filled with love, happiness, laughter, and beautiful memories.",
     celebrateAgainLabel: "Celebrate Again",
+    replayBirthdayLabel: "Replay Birthday",
     backToMemoriesLabel: "Back to Memories",
   },
 
   music: {
     title: "Birthday Song",
-    subtitle: "Background music",
-    audioSrc: "/audio/birthday.mp3",
+    subtitle: "Party soundtrack",
+    audioSrc: "/audio/background-music/birthday.mp3",
   },
 };

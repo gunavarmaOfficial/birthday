@@ -1,135 +1,135 @@
 "use client";
 
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { Gift, Sparkles, ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { Sparkles } from "lucide-react";
+import type { GiftSurpriseItem } from "@/config/birthday";
 
 interface GiftBoxProps {
+  item: GiftSurpriseItem;
   isOpen: boolean;
   onOpen: () => void;
-  prompt: string;
-  revealedTitle: string;
-  revealedMessage: string;
-  photo: string;
-  alt: string;
-  continueLabel: string;
-  onContinue: () => void;
+  index: number;
 }
 
-export function GiftBox({
-  isOpen,
-  onOpen,
-  prompt,
-  revealedTitle,
-  revealedMessage,
-  photo,
-  alt,
-  continueLabel,
-  onContinue,
-}: GiftBoxProps) {
+export function GiftBox({ item, isOpen, onOpen, index }: GiftBoxProps) {
+  const sizeClass =
+    item.size === "lg"
+      ? "h-32 w-32"
+      : item.size === "sm"
+      ? "h-24 w-24"
+      : "h-28 w-28";
+
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
-      <AnimatePresence mode="wait">
-        {!isOpen ? (
-          <motion.div
-            key="closed-gift"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.12, y: -20 }}
-            transition={{ duration: 0.45 }}
-            className="flex flex-col items-center py-4"
-          >
-            <motion.button
-              type="button"
-              onClick={onOpen}
-              whileHover={{ scale: 1.06, rotate: [-1, 1.5, -1] }}
-              whileTap={{ scale: 0.95 }}
-              aria-label={prompt}
-              className="group relative flex cursor-pointer flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#FF6B9D]"
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay: index * 0.08 }}
+      className="flex h-full flex-col"
+    >
+      {!isOpen ? (
+        <motion.button
+          type="button"
+          onClick={onOpen}
+          whileHover={{ y: -8, scale: 1.04 }}
+          whileTap={{ scale: 0.95 }}
+          aria-label={`Open ${item.title}: ${item.subtitle}`}
+          className="group flex h-full cursor-pointer flex-col items-center justify-between rounded-[2rem] border-3 border-white bg-white/85 p-6 text-center shadow-[0_18px_38px_-14px_rgba(45,35,46,0.18)] backdrop-blur-md focus-visible:outline-2 focus-visible:outline-[#FF6B9D]"
+        >
+          <span className="rounded-full bg-[#FFF0F6] px-3 py-1 text-[11px] font-bold tracking-wider text-[#D6336C] uppercase">
+            {item.subtitle}
+          </span>
+
+          {/* Gift Box Illustration */}
+          <div className={`relative my-4 ${sizeClass}`}>
+            {/* Lid */}
+            <div
+              className="relative z-10 mx-auto h-7 w-[108%] -ml-[4%] rounded-xl border-2 border-white shadow-sm transition-transform duration-300 group-hover:-translate-y-2 group-hover:-rotate-3"
+              style={{ backgroundColor: item.boxColor }}
             >
-              {/* Soft rainbow aura */}
-              <div className="absolute inset-0 -z-10 scale-125 rounded-full bg-gradient-to-tr from-[#FFD6E8]/70 via-[#FFE699]/60 to-[#D6EEFF]/70 blur-2xl transition-transform duration-500 group-hover:scale-150" />
-
-              {/* 3D-Style Birthday Gift Box */}
-              <div className="relative h-52 w-52 sm:h-60 sm:w-60">
-                {/* Bouncing Lid + Bow */}
-                <motion.div
-                  animate={{ y: [0, -7, 0] }}
-                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-                  className="relative z-10 mx-auto h-14 w-[108%] -ml-[4%] rounded-2xl border-2 border-white/70 bg-gradient-to-b from-[#FF9EBB] to-[#FF6B9D] shadow-[0_10px_24px_-6px_rgba(255,107,157,0.5)]"
-                >
-                  {/* Gold Ribbon Bow */}
-                  <div className="absolute -top-8 left-1/2 flex -translate-x-1/2 items-end gap-1">
-                    <div className="h-8 w-9 -rotate-15 rounded-full border-[5px] border-[#FFE066] bg-[#FFF8D6]/50 shadow-sm" />
-                    <div className="h-8 w-9 rotate-15 rounded-full border-[5px] border-[#FFE066] bg-[#FFF8D6]/50 shadow-sm" />
-                  </div>
-                  <div className="mx-auto h-full w-8 bg-gradient-to-b from-[#FFE680] to-[#F7B801]" />
-                </motion.div>
-
-                {/* Box Base */}
-                <div className="relative mx-auto -mt-1.5 h-38 w-full overflow-hidden rounded-b-3xl border-2 border-t-0 border-white/70 bg-gradient-to-b from-[#FF8FAB] to-[#FB6F92] shadow-[0_24px_45px_-14px_rgba(251,111,146,0.55)] sm:h-44">
-                  {/* Vertical Ribbon */}
-                  <div className="mx-auto h-full w-8 bg-gradient-to-b from-[#FFE680] to-[#F7B801]" />
-                  {/* Horizontal Ribbon */}
-                  <div className="absolute inset-x-0 top-1/2 h-7 -translate-y-1/2 bg-gradient-to-r from-[#FFE680] via-[#FFF3B0] to-[#F7B801] opacity-95" />
-                  {/* Decorative Polka Dots */}
-                  <span className="absolute top-5 left-5 h-3 w-3 rounded-full bg-white/45" />
-                  <span className="absolute right-6 bottom-6 h-4 w-4 rounded-full bg-white/40" />
-                </div>
-              </div>
-
-              <span className="mt-8 inline-flex items-center gap-2.5 rounded-full border-2 border-white bg-gradient-to-r from-[#FF6B9D] via-[#B892FF] to-[#7EC8E3] px-7 py-3.5 text-base font-semibold text-white shadow-[0_12px_28px_-8px_rgba(184,146,255,0.65)] transition-transform group-hover:scale-105">
-                <Gift className="h-5 w-5" />
-                {prompt}
-              </span>
-            </motion.button>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="opened-gift"
-            initial={{ opacity: 0, scale: 0.85, y: 24 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 220, damping: 20 }}
-            className="w-full overflow-hidden rounded-[2rem] border-4 border-white bg-white/90 p-5 shadow-[0_28px_65px_-20px_rgba(184,146,255,0.45)] backdrop-blur-xl sm:p-8"
-          >
-            <div className="grid items-center gap-6 md:grid-cols-12">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-2 border-[#FFE4EE] bg-[#FFF5F8] md:col-span-6">
-                <Image
-                  src={photo}
-                  alt={alt}
-                  fill
-                  sizes="(max-width: 768px) 90vw, 400px"
-                  className="object-cover object-[50%_20%]"
-                />
-              </div>
-
-              <div className="text-center md:col-span-6 md:text-left">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFE4EE] px-3.5 py-1 text-xs font-bold tracking-wider text-[#D6336C] uppercase">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Gift Unwrapped!
-                </span>
-
-                <h3 className="mt-3 font-[var(--font-display)] text-3xl font-bold text-[#2D232E]">
-                  {revealedTitle}
-                </h3>
-
-                <p className="mt-3 text-base leading-relaxed text-[#5C4E5E]">
-                  {revealedMessage}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={onContinue}
-                  className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#FF6B9D] to-[#B892FF] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_25px_-6px_rgba(255,107,157,0.55)] transition hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0"
-                >
-                  <span>{continueLabel}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
+              <div
+                className="mx-auto h-full w-4"
+                style={{ backgroundColor: item.ribbonColor }}
+              />
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+            {/* Base */}
+            <div
+              className="relative mx-auto -mt-1 h-[76%] w-full overflow-hidden rounded-b-2xl border-2 border-t-0 border-white shadow-md"
+              style={{ backgroundColor: item.boxColor }}
+            >
+              <div
+                className="mx-auto h-full w-4"
+                style={{ backgroundColor: item.ribbonColor }}
+              />
+              <div
+                className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2"
+                style={{ backgroundColor: item.ribbonColor }}
+              />
+            </div>
+          </div>
+
+          <div>
+            <h3 className="font-[var(--font-display)] text-lg font-bold text-[#2D232E]">
+              {item.title}
+            </h3>
+            <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-[#8B5CF6]">
+              <Sparkles className="h-3 w-3" />
+              Tap to unwrap
+            </span>
+          </div>
+        </motion.button>
+      ) : (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.85, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 220, damping: 18 }}
+          className="flex h-full flex-col justify-between rounded-[2rem] border-3 border-white bg-white p-4 text-center shadow-[0_22px_45px_-14px_rgba(184,146,255,0.4)]"
+        >
+          {item.photo && (
+            <div className="relative mb-3 aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#FFF5F8]">
+              <Image
+                src={item.photo}
+                alt={item.revealTitle}
+                fill
+                sizes="(max-width: 640px) 85vw, 240px"
+                className="object-cover object-[50%_20%]"
+              />
+            </div>
+          )}
+
+          {item.collectionPhotos && (
+            <div className="mb-3 grid grid-cols-3 gap-1.5">
+              {item.collectionPhotos.map((src, i) => (
+                <div
+                  key={i}
+                  className="relative aspect-square overflow-hidden rounded-xl bg-[#FFF5F8]"
+                >
+                  <Image
+                    src={src}
+                    alt={`${item.revealTitle} ${i + 1}`}
+                    fill
+                    sizes="90px"
+                    className="object-cover object-[50%_20%]"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="my-auto px-1">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#FFE4EE] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#D6336C] uppercase">
+              <Sparkles className="h-3 w-3" />
+              Unwrapped
+            </span>
+            <h3 className="mt-2 font-[var(--font-display)] text-lg font-bold text-[#2D232E]">
+              {item.revealTitle}
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#5C4E5E]">
+              {item.revealText}
+            </p>
+          </div>
+        </motion.div>
+      )}
+    </motion.div>
   );
 }

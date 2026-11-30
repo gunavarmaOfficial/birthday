@@ -90,7 +90,7 @@ export function Screen8Memories({ onContinue }: Screen8MemoriesProps) {
             role="dialog"
             aria-modal="true"
             aria-label="Photo memory lightbox"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#2D232E]/88 p-4 backdrop-blur-lg sm:p-8"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-[#2D232E]/88 p-4 backdrop-blur-lg sm:p-8"
           >
             <button
               type="button"

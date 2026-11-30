@@ -23,6 +23,7 @@ export function MusicPlayer({ sfxEnabled, onToggleSfx }: MusicPlayerProps) {
   const synthTimerRef = useRef<number | null>(null);
   const noteIdxRef = useRef(0);
   const useSynthRef = useRef(false);
+  const userPausedRef = useRef(false);
 
   const stopSynth = useCallback(() => {
     if (synthTimerRef.current !== null) {
@@ -53,7 +54,7 @@ export function MusicPlayer({ sfxEnabled, onToggleSfx }: MusicPlayerProps) {
     osc.stop(now + 1.15);
   }, []);
 
-  const startSynth = useCallback(() => {
+  const startSynth = useCallback(async () => {
     if (!audioCtxRef.current) {
       const AudioCtx =
         window.AudioContext ||
@@ -62,7 +63,11 @@ export function MusicPlayer({ sfxEnabled, onToggleSfx }: MusicPlayerProps) {
       audioCtxRef.current = new AudioCtx();
     }
     if (audioCtxRef.current.state === "suspended") {
-      audioCtxRef.current.resume();
+      await audioCtxRef.current.resume().catch(() => {});
+    }
+
+    if (audioCtxRef.current.state !== "running") {
+      return false;
     }
 
     stopSynth();
@@ -73,25 +78,12 @@ export function MusicPlayer({ sfxEnabled, onToggleSfx }: MusicPlayerProps) {
       playSynthNote(MELODY_NOTES[noteIdxRef.current % MELODY_NOTES.length]);
       noteIdxRef.current += 1;
     }, 760);
+
+    return true;
   }, [playSynthNote, stopSynth]);
 
-  useEffect(() => {
-    return () => {
-      stopSynth();
-      if (audioRef.current) audioRef.current.pause();
-      if (audioCtxRef.current) audioCtxRef.current.close().catch(() => {});
-    };
-  }, [stopSynth]);
-
-  const togglePlayback = async () => {
-    if (isPlaying) {
-      if (audioRef.current && !useSynthRef.current) {
-        audioRef.current.pause();
-      }
-      stopSynth();
-      setIsPlaying(false);
-      return;
-    }
+  const startPlayback = useCallback(async () => {
+    if (userPausedRef.current) return;
 
     if (!useSynthRef.current) {
       if (!audioRef.current) {
@@ -104,14 +96,67 @@ export function MusicPlayer({ sfxEnabled, onToggleSfx }: MusicPlayerProps) {
       try {
         await audioRef.current.play();
         setIsPlaying(true);
-        return;
-      } catch {
+        return true;
+      } catch (err) {
+        // Distinguish missing audio file vs browser autoplay block
+        if (err instanceof DOMException && err.name === "NotAllowedError") {
+          return false;
+        }
         useSynthRef.current = true;
       }
     }
 
-    startSynth();
-    setIsPlaying(true);
+    const started = await startSynth();
+    if (started) {
+      setIsPlaying(true);
+    }
+    return started;
+  }, [music.audioSrc, startSynth]);
+
+  useEffect(() => {
+    let unlocked = false;
+
+    const tryAutoStart = async () => {
+      if (unlocked || userPausedRef.current) return;
+      const ok = await startPlayback();
+      if (ok) {
+        unlocked = true;
+        window.removeEventListener("pointerdown", handleInteraction);
+        window.removeEventListener("keydown", handleInteraction);
+      }
+    };
+
+    const handleInteraction = () => {
+      tryAutoStart();
+    };
+
+    // Attempt immediate autoplay on page open, and fall back to first interaction if blocked
+    tryAutoStart();
+    window.addEventListener("pointerdown", handleInteraction, { passive: true });
+    window.addEventListener("keydown", handleInteraction, { passive: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", handleInteraction);
+      window.removeEventListener("keydown", handleInteraction);
+      stopSynth();
+      if (audioRef.current) audioRef.current.pause();
+      if (audioCtxRef.current) audioCtxRef.current.close().catch(() => {});
+    };
+  }, [startPlayback, stopSynth]);
+
+  const togglePlayback = async () => {
+    if (isPlaying) {
+      userPausedRef.current = true;
+      if (audioRef.current && !useSynthRef.current) {
+        audioRef.current.pause();
+      }
+      stopSynth();
+      setIsPlaying(false);
+      return;
+    }
+
+    userPausedRef.current = false;
+    await startPlayback();
   };
 
   return (
